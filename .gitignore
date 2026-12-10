@@ -18,13 +18,21 @@ coverage/
 !.env.example
 firebase-applet-config.json
 !firebase-applet-config.example.json
+.firebaserc
+firebase-debug.log*
+firestore-debug.log*
+google-services.json
+GoogleService-Info.plist
 *service-account*.json
 *firebase-adminsdk*.json
-credentials.json
-secrets.json
+*credentials*.json
+*secrets*.json
 *.pem
 *.key
 *.p12
+*.p8
+*.jks
+*.keystore
 
 # 3. Python Virtual Environments & Bytecode Caches (ml-service)
 __pycache__/
