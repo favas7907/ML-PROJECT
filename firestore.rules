@@ -1,0 +1,177 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Validation Blueprint: UserProfile (/users/{userId})
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'providerIds', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1024))
+        && (!('providerIds' in data) || (
+          data.providerIds is list
+          && data.providerIds.size() <= 5
+          && (data.providerIds.size() == 0 || (data.providerIds[0] is string && data.providerIds[0].size() <= 64))
+        ))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: UserAnalysisRecord (/users/{userId}/analyses/{analysisId})
+    function isValidUserAnalysis(data) {
+      return data.keys().hasAll([
+          'analysisId',
+          'ownerUid',
+          'createdAt',
+          'status',
+          'classification',
+          'scoreSemantics',
+          'modelName',
+          'modelVersion',
+          'audioDurationSeconds',
+          'processingTimeMs',
+          'originalFileName',
+          'source',
+          'warnings',
+          'retentionStatus'
+        ])
+        && data.keys().hasOnly([
+          'analysisId',
+          'ownerUid',
+          'createdAt',
+          'completedAt',
+          'status',
+          'classification',
+          'score',
+          'genuineScore',
+          'scoreSemantics',
+          'provider',
+          'providerJobId',
+          'rawProviderLabel',
+          'errorCode',
+          'modelName',
+          'modelVersion',
+          'audioDurationSeconds',
+          'processingTimeMs',
+          'originalFileName',
+          'source',
+          'warnings',
+          'retentionStatus'
+        ])
+        && data.analysisId is string && data.analysisId.size() >= 1 && data.analysisId.size() <= 128 && data.analysisId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 && data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerUid == request.auth.uid
+        && data.createdAt is timestamp
+        && (!('completedAt' in data) || data.completedAt == null || (data.completedAt is string && data.completedAt.size() <= 64))
+        && data.status is string && data.status.size() <= 32 && data.status in ['processing', 'completed', 'failed', 'inconclusive']
+        && data.classification is string && data.classification.size() <= 32 && data.classification in ['likely_synthetic', 'likely_genuine', 'inconclusive']
+        && (!('score' in data) || data.score == null || (data.score is number && data.score >= 0 && data.score <= 1))
+        && (!('genuineScore' in data) || data.genuineScore == null || (data.genuineScore is number && data.genuineScore >= 0 && data.genuineScore <= 1))
+        && data.scoreSemantics is string && data.scoreSemantics.size() <= 500
+        && (!('provider' in data) || (data.provider is string && data.provider.size() >= 1 && data.provider.size() <= 64))
+        && (!('providerJobId' in data) || data.providerJobId == null || (data.providerJobId is string && data.providerJobId.size() <= 128))
+        && (!('rawProviderLabel' in data) || data.rawProviderLabel == null || (data.rawProviderLabel is string && data.rawProviderLabel.size() <= 64))
+        && (!('errorCode' in data) || data.errorCode == null || (data.errorCode is string && data.errorCode.size() <= 64))
+        && data.modelName is string && data.modelName.size() >= 1 && data.modelName.size() <= 160
+        && data.modelVersion is string && data.modelVersion.size() >= 1 && data.modelVersion.size() <= 64
+        && data.audioDurationSeconds is number && data.audioDurationSeconds >= 0 && data.audioDurationSeconds <= 3600
+        && data.processingTimeMs is number && data.processingTimeMs >= 0 && data.processingTimeMs <= 600000
+        && data.originalFileName is string && data.originalFileName.size() >= 1 && data.originalFileName.size() <= 255
+        && data.source is string && data.source.size() <= 32 && data.source in ['upload', 'live_recording', 'evaluation']
+        && data.warnings is list && data.warnings.size() <= 20
+        && (data.warnings.size() == 0 || (data.warnings[0] is string && data.warnings[0].size() <= 500))
+        && data.retentionStatus is string && data.retentionStatus.size() <= 64 && data.retentionStatus == 'raw_audio_deleted_metadata_only';
+    }
+
+    // Collection 1: /users/{userId}
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'providerIds', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Subcollection 2: /users/{userId}/analyses/{analysisId}
+      match /analyses/{analysisId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(analysisId)
+          && existing().ownerUid == request.auth.uid
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow list: if isOwner(userId)
+          && existing().ownerUid == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(analysisId)
+          && isValidUserAnalysis(incoming())
+          && incoming().analysisId == analysisId
+          && incoming().ownerUid == userId
+          && incoming().createdAt == request.time
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        // Allow owner to transition an analysis record while preserving immutable identity & createdAt
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(analysisId)
+          && isValidUserAnalysis(incoming())
+          && incoming().analysisId == existing().analysisId
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().source == existing().source
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow delete: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(analysisId)
+          && existing().ownerUid == request.auth.uid
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+name: Voice Authenticity Lab CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify-and-build:
+    name: Lint, Typecheck, Build & Test
+    runs-on: ubuntu-latest
+    env:
+      HF_HOME: /tmp/hf_cache
+      HF_HUB_DISABLE_XET: '1'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: ml-service/requirements.txt
+
+      - name: Install Node.js dependencies
+        run: npm ci
+
+      - name: Lint Firestore security rules
+        run: npx eslint firestore.rules
+
+      - name: TypeScript static typecheck
+        run: npm run lint
+
+      - name: Build production frontend bundle
+        run: npm run build
+
+      - name: Install Python ML service dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu -r ml-service/requirements.txt
+
+      - name: Run Python FastAPI ML service tests
+        run: PYTHONPATH=ml-service pytest ml-service/tests/test_ml_service.py -v
+
+      - name: Run Node.js unit and API integration tests
+        env:
+          FIREBASE_PROJECT_ID: ci-test-firebase-project
+        run: npm test

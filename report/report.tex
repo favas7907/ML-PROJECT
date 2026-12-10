@@ -1,0 +1,1062 @@
+% ═══════════════════════════════════════════════════════════════════
+%  Voice Authenticity Lab — PCCST503 ML Mini Project Report
+%  Compile with: xelatex report.tex  (run TWICE for ToC/LoF/LoT)
+% ═══════════════════════════════════════════════════════════════════
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ─── Core XeLaTeX Packages ──────────────────────────────────
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% ─── Mathematics ────────────────────────────────────────────
+\usepackage{amsmath,amssymb}
+
+% ─── Graphics & Floats ─────────────────────────────────────
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+
+% ─── Tables ─────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+
+% ─── Lists ──────────────────────────────────────────────────
+\usepackage{enumitem}
+
+% ─── Code Listings ──────────────────────────────────────────
+\usepackage{listings}
+\usepackage{xcolor}
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{green!50!black},
+  stringstyle=\color{red!70!black},
+  showstringspaces=false,
+  tabsize=2,
+  backgroundcolor=\color{gray!5}
+}
+
+% ─── Headers / Footers ─────────────────────────────────────
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{PCCST503 --- Machine Learning}}
+\fancyhead[R]{\small\textit{Mini Project Report}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ─── Chapter Title Formatting ──────────────────────────────
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries\centering}
+  {CHAPTER \thechapter}{10pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+% ─── Hyperlinks ─────────────────────────────────────────────
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=blue,
+  urlcolor=blue,
+  bookmarksnumbered=true,
+  pdfauthor={Goutham Krishna M, Nimisha S, Navami Menon, Gayathri S, Favas, Rijuth Kalyan},
+  pdftitle={Voice Authenticity Lab -- ML Mini Project Report},
+  pdfsubject={PCCST503 Machine Learning Mini Project}
+}
+
+% ─── ToC depth ──────────────────────────────────────────────
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+
+% ═══════════════════════════════════════════════════════════════════
+\begin{document}
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  COVER PAGE
+%%% ───────────────────────────────────────────────────────────────
+\begin{titlepage}
+\begin{center}
+
+\vspace*{0.5cm}
+{\large\bfseries NSS COLLEGE OF ENGINEERING, PALAKKAD}\\[3mm]
+{\large DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING}\\[1.5cm]
+
+{\Large\bfseries PCCST503}\\[2mm]
+{\Large\bfseries MACHINE LEARNING}\\[1cm]
+
+{\LARGE\bfseries MINI PROJECT REPORT}\\[1.5cm]
+
+{\huge\bfseries Voice Authenticity Lab}\\[5mm]
+{\large\itshape AI-Powered Voice Cloning Detection Using\\
+Wav2Vec2 Deep Learning}\\[2cm]
+
+{\large\bfseries Submitted by:}\\[5mm]
+\begin{tabular}{l}
+Goutham Krishna M --- NSS24CS084\\[2mm]
+Nimisha S --- NSS24CS114\\[2mm]
+Navami Menon --- NSS24CS111\\[2mm]
+Gayathri S --- NSS24CS077\\[2mm]
+Favas --- NSS24CS073\\[2mm]
+Rijuth Kalyan --- NSS24CS119\\[5mm]
+\end{tabular}
+
+{\large\bfseries S5 CSE B}\\[1.5cm]
+
+{\large NOVEMBER 2026}\\[1cm]
+
+{\normalsize Department of Computer Science and Engineering}\\
+{\normalsize NSS College of Engineering, Palakkad}
+
+\end{center}
+\end{titlepage}
+
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  ABSTRACT
+%%% ───────────────────────────────────────────────────────────────
+\pagenumbering{roman}
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+The rapid advancement of neural text-to-speech synthesis and zero-shot voice cloning technologies has created an urgent need for reliable deepfake audio detection systems. This project presents \textbf{Voice Authenticity Lab}, a full-stack web application that employs a fine-tuned Wav2Vec2 deep learning model for binary classification of audio recordings as genuine human speech or synthetically generated speech.
+
+The system utilises the \texttt{Vansh180/deepfake-audio-wav2vec2} checkpoint, a Wav2Vec2ForSequenceClassification architecture with approximately 94.4~million parameters, fine-tuned on the ASVspoof~2021 Physical Access~(PA) dataset. Audio inputs are preprocessed through a pipeline involving multi-format decoding, mono downmixing, linear interpolation resampling to 16{,}000~Hz, and zero-mean unit-variance normalisation. The model produces uncalibrated softmax scores in $[0.0,\;1.0]$, mapped to three decision categories using configurable thresholds: \emph{Likely Genuine} ($\leq 0.40$), \emph{Inconclusive} ($0.40$--$0.60$), and \emph{Likely Synthetic} ($\geq 0.60$).
+
+The application features audio file verification with segment-level timeline analysis, near-real-time microphone monitoring, a supervised evaluation runner computing Accuracy, Precision, Recall, F1-Score, ROC-AUC, and Equal Error Rate~(EER), and forensic report exports in PDF, JSON, and CSV formats. The system was validated through 18~automated tests covering both the Node.js backend and the Python ML inference service, with all tests passing. Voice Authenticity Lab demonstrates the practical deployment of transformer-based audio forensics as an accessible, web-based decision-support tool.
+
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  ACKNOWLEDGEMENTS
+%%% ───────────────────────────────────────────────────────────────
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+
+We express our sincere gratitude to the Department of Computer Science and Engineering, NSS College of Engineering, Palakkad, for providing the academic environment and infrastructure necessary for this project.
+
+We thank our project guide and faculty members for their valuable guidance, constructive feedback, and continuous encouragement throughout the development of this mini project.
+
+We acknowledge the open-source community, particularly the developers of the Wav2Vec2 model architecture at Meta AI Research, the contributors to the Hugging Face Transformers library, and the ASVspoof consortium for providing the standardised evaluation framework and dataset that made this work possible.
+
+We also extend our thanks to our classmates for their helpful discussions and feedback during the course of this project.
+
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  TABLE OF CONTENTS, LIST OF FIGURES, LIST OF TABLES
+%%% ───────────────────────────────────────────────────────────────
+\tableofcontents
+
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+
+
+% ═══════════════════════════════════════════════════════════════════
+%  MAIN CHAPTERS — Arabic page numbers from here
+% ═══════════════════════════════════════════════════════════════════
+\cleardoublepage
+\pagenumbering{arabic}
+
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  CHAPTER 1: INTRODUCTION
+%%% ───────────────────────────────────────────────────────────────
+\chapter{Introduction}
+
+\section{Background and Context}
+
+The proliferation of artificial intelligence in speech synthesis has led to unprecedented capabilities in generating human-like speech from text and cloning voices from short audio samples. Technologies such as neural text-to-speech (TTS) systems, zero-shot voice cloning, and neural vocoders can now produce synthetic speech that is perceptually indistinguishable from genuine human recordings~\cite{asvspoof2021}. While these advancements have beneficial applications in accessibility, entertainment, and communication, they also pose significant threats to information integrity, personal security, and trust in digital media.
+
+Deepfake audio---synthetically generated or manipulated speech recordings designed to impersonate real individuals---has emerged as a critical concern across multiple domains. Fraudulent voice recordings have been used in financial scams, political misinformation campaigns, and identity theft~\cite{yi2023audio}. The increasing accessibility of voice cloning tools, many of which require only a few seconds of reference audio, has dramatically lowered the barrier for creating convincing audio forgeries.
+
+Traditional audio forensics methods, which rely on manual spectral analysis and expert interpretation, cannot scale to meet the volume and sophistication of modern deepfake threats. This creates an urgent demand for automated, machine-learning-based detection systems that can efficiently analyse audio recordings and provide reliable authenticity assessments.
+
+\section{Motivation and Significance}
+
+The motivation for this project stems from three key observations:
+
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{Growing threat landscape}: The number of reported deepfake audio incidents has increased substantially, affecting journalism, legal proceedings, and financial transactions.
+  \item \textbf{Accessibility gap}: While sophisticated detection models exist in research, few are deployed as user-friendly, web-accessible tools that non-expert users can operate.
+  \item \textbf{Real-time monitoring need}: Existing solutions primarily focus on post-hoc file analysis, whereas live communication scenarios (phone calls, video conferences) require near-real-time monitoring capabilities.
+\end{enumerate}
+
+Voice Authenticity Lab addresses these gaps by deploying a state-of-the-art transformer-based audio classifier within a production-grade web application, making deepfake audio detection accessible to security researchers, journalists, digital forensics analysts, and audio engineers.
+
+\section{Scope of the Project}
+
+The scope of this project encompasses:
+
+\begin{itemize}
+  \item Development of a Python-based ML inference microservice using a pre-trained Wav2Vec2 model for deepfake audio detection.
+  \item Implementation of a full-stack web application with React frontend and Node.js/Express backend.
+  \item Audio file analysis supporting multiple formats (WAV, MP3, FLAC, OGG, M4A, WEBM) with whole-file and segment-level inference.
+  \item Near-real-time microphone monitoring using the Web Audio~API with sequential 4-second window analysis.
+  \item A supervised evaluation runner for computing standard classification metrics.
+  \item User authentication via Firebase and forensic report export capabilities.
+  \item Automated testing and validation of the complete detection pipeline.
+\end{itemize}
+
+The project does not include training or fine-tuning the ML model from scratch; instead, it leverages an existing fine-tuned checkpoint and focuses on the engineering of a robust, deployable detection system.
+
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  CHAPTER 2: PROBLEM STATEMENT AND OBJECTIVES
+%%% ───────────────────────────────────────────────────────────────
+\chapter{Problem Statement and Objectives}
+
+\section{Problem Statement}
+
+Given an audio recording in any common format (WAV, MP3, FLAC, OGG, M4A, or WEBM), the system must automatically determine whether the recording contains genuine human speech or synthetically generated (deepfake) speech. The detection must process the raw audio waveform, extract learned representations using a pre-trained transformer encoder, and produce a probabilistic score that is mapped to a three-tier classification: \emph{Likely Genuine}, \emph{Inconclusive}, or \emph{Likely Synthetic}. The system must be deployable as a web application accessible to non-expert users while maintaining the scientific rigour expected of a forensic analysis tool.
+
+\section{Project Objectives}
+
+The specific objectives of this project are:
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Deploy} a pre-trained Wav2Vec2ForSequenceClassification model (\texttt{Vansh180/deepfake-audio-wav2vec2}, ${\sim}94.4$M parameters) as a Python FastAPI inference microservice.
+  \item \textbf{Develop} a multi-format audio preprocessing pipeline that decodes, validates, resamples to 16{,}000~Hz mono, and computes acoustic descriptors (RMS energy, spectral centroid, zero-crossing rate).
+  \item \textbf{Implement} whole-file and 4.0-second windowed segment-level inference with configurable decision thresholds.
+  \item \textbf{Build} a React-based web application with audio file upload analysis, near-real-time microphone monitoring, and supervised evaluation capabilities.
+  \item \textbf{Integrate} Firebase Authentication (Google Sign-In and Email/Password) and Cloud Firestore for user-scoped analysis history.
+  \item \textbf{Evaluate} the detection pipeline using standard classification metrics including Accuracy, Precision, Recall, F1-Score, ROC-AUC, and Equal Error Rate~(EER).
+\end{enumerate}
+
+\section{Expected Outcome}
+
+The expected outcome is a fully functional web-based deepfake audio detection system that correctly classifies audio samples using learned acoustic representations, provides interpretable forensic reports, and serves as a decision-support tool for audio authenticity verification.
+
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  CHAPTER 3: LITERATURE REVIEW
+%%% ───────────────────────────────────────────────────────────────
+\chapter{Literature Review}
+
+\section{Overview of the Problem Area}
+
+Audio deepfake detection, also referred to as synthetic speech detection or voice anti-spoofing, is a rapidly evolving field within speech processing and digital forensics. The problem involves distinguishing between bona fide (genuine human) speech and spoofed (synthetically generated or converted) speech. The ASVspoof challenge series, established in 2015, has been the primary benchmark driving research in this area~\cite{asvspoof2021}.
+
+The challenge has evolved from addressing simple text-to-speech attacks (ASVspoof~2015) to sophisticated logical access and physical access spoofing scenarios (ASVspoof~2019, 2021), reflecting the rapidly advancing capabilities of speech synthesis technology.
+
+\section{Existing Approaches}
+
+Early approaches to synthetic speech detection relied on hand-crafted acoustic features combined with traditional machine learning classifiers:
+
+\begin{itemize}
+  \item \textbf{Spectral feature methods}: Mel-Frequency Cepstral Coefficients (MFCCs), Linear Frequency Cepstral Coefficients (LFCCs), and Constant-Q Cepstral Coefficients (CQCCs) were extracted from audio and fed into Gaussian Mixture Models (GMMs) or Support Vector Machines (SVMs)~\cite{todisco2017constant}.
+  \item \textbf{Signal processing methods}: Instantaneous frequency analysis, phase-based features, and modulation spectrum analysis were used to detect artefacts introduced by vocoders~\cite{wu2015spoofing}.
+  \item \textbf{Spectrogram-based CNNs}: Log-mel spectrograms were treated as images and processed by convolutional neural networks such as ResNet and VGG~\cite{alzantot2019deep}.
+\end{itemize}
+
+These methods achieved reasonable performance on controlled datasets but often exhibited limited generalisation to unseen synthesis methods and recording conditions.
+
+\section{Machine Learning Approaches}
+
+Recent advances have shifted toward end-to-end learning from raw waveforms using self-supervised pre-trained models:
+
+\begin{itemize}
+  \item \textbf{Wav2Vec2-based detectors}: Baevski et al.~\cite{baevski2020wav2vec} proposed Wav2Vec2, a self-supervised framework that learns speech representations from raw audio. Fine-tuning Wav2Vec2 for binary classification (real vs.\ fake) has shown strong performance on ASVspoof benchmarks, as the model captures fine-grained temporal and spectral patterns that distinguish natural speech from synthetic artefacts.
+  \item \textbf{AASIST}: The Audio Anti-Spoofing using Integrated Spectro-Temporal graph attention network~\cite{jung2022aasist} processes both spectral and temporal information through graph neural networks.
+  \item \textbf{RawNet2}: An end-to-end neural network operating directly on raw waveforms using sinc-convolution layers~\cite{tak2021end}.
+\end{itemize}
+
+\section{Comparative Summary and Gap}
+
+Table~\ref{tab:lit_comparison} summarises the key approaches and identifies the gap addressed by this project.
+
+\begin{table}[H]
+\centering
+\caption{Comparison of Audio Deepfake Detection Approaches}
+\label{tab:lit_comparison}
+\begin{tabularx}{\textwidth}{|l|l|X|X|}
+\hline
+\textbf{Approach} & \textbf{Input} & \textbf{Key Strength} & \textbf{Limitation} \\
+\hline
+MFCC + GMM & Hand-crafted & Low computational cost & Poor generalisation to unseen attacks \\
+\hline
+Spectrogram + CNN & Mel spectrogram & Good feature learning & Loses phase information \\
+\hline
+RawNet2 & Raw waveform & End-to-end learning & Limited pre-training data \\
+\hline
+AASIST & Spectro-temporal & Graph-based modelling & Complex architecture \\
+\hline
+\textbf{Wav2Vec2 (Ours)} & \textbf{Raw waveform} & \textbf{Self-supervised pre-training on 960h speech} & \textbf{Uncalibrated outputs} \\
+\hline
+\end{tabularx}
+\end{table}
+
+The gap addressed by this project is the deployment of a Wav2Vec2-based detector as an accessible, web-based forensic tool with real-time monitoring capabilities, segment-level analysis, and comprehensive evaluation metrics---features not typically available in research prototypes.
+
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  CHAPTER 4: DATASET DESCRIPTION
+%%% ───────────────────────────────────────────────────────────────
+\chapter{Dataset Description}
+
+\section{Dataset Source and Provenance}
+
+The primary dataset used for training the deployed model is the \textbf{ASVspoof 2021 Physical Access~(PA)} dataset, provided by the ASVspoof Consortium~\cite{asvspoof2021}. The model checkpoint \texttt{Vansh180/deepfake-audio-wav2vec2} was fine-tuned on this dataset and published on the Hugging Face Model Hub under the MIT licence~\cite{wav2vec2hf}.
+
+\begin{itemize}
+  \item \textbf{Dataset name}: ASVspoof 2021 Physical Access (PA)
+  \item \textbf{Source}: \url{https://www.asvspoof.org/}
+  \item \textbf{Provider}: ASVspoof Consortium (University of Edinburgh, EURECOM, NII Japan)
+  \item \textbf{Licence}: Research use; redistribution governed by ASVspoof data usage agreement
+  \item \textbf{Model checkpoint}: \url{https://huggingface.co/Vansh180/deepfake-audio-wav2vec2}
+  \item \textbf{Model licence}: MIT
+\end{itemize}
+
+\section{Dataset Overview}
+
+The ASVspoof 2021 PA dataset contains audio recordings captured under various physical access conditions, including both bona fide (genuine) and spoofed (replayed) utterances. The dataset is designed to evaluate countermeasure systems against presentation attacks in automatic speaker verification~(ASV) scenarios.
+
+\begin{table}[H]
+\centering
+\caption{ASVspoof 2021 PA Dataset Summary}
+\label{tab:dataset_summary}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Attribute} & \textbf{Value} \\
+\hline
+Task type & Binary classification (bona fide vs.\ spoof) \\
+Audio format & 16-bit PCM WAV, 16~kHz, mono \\
+Class 0 (Negative) & Bona fide (genuine human speech) \\
+Class 1 (Positive) & Spoof (replayed/synthetic speech) \\
+Recording conditions & Multiple rooms, devices, replay configurations \\
+Language & English \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Attributes and Target Variable}
+
+The input to the model is a raw audio waveform represented as a one-dimensional array of \texttt{float32} values in the range $[-1.0,\;1.0]$, sampled at 16{,}000~Hz. The Wav2Vec2FeatureExtractor applies per-utterance zero-mean unit-variance normalisation before feeding the waveform to the model.
+
+\begin{table}[H]
+\centering
+\caption{Model Input and Output Specification}
+\label{tab:attributes}
+\begin{tabular}{|l|l|l|l|}
+\hline
+\textbf{Name} & \textbf{Type} & \textbf{Description} & \textbf{Role} \\
+\hline
+\texttt{waveform} & float32 array & Raw audio samples at 16~kHz & Input feature \\
+\texttt{sample\_rate} & integer & Sampling frequency (16{,}000~Hz) & Metadata \\
+\texttt{label} & integer $\{0,1\}$ & 0 = real, 1 = fake & Target variable \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Data Quality and Initial Inspection}
+
+The ASVspoof~2021 dataset is a curated benchmark maintained by a consortium of research institutions. Key data quality observations relevant to deployment include:
+
+\begin{itemize}
+  \item Real-world audio submitted by users may differ significantly from the training distribution in terms of sample rate, codec, noise level, and language.
+  \item The preprocessing pipeline (Chapter~5) handles these discrepancies through format conversion, resampling, and signal validation.
+  \item Near-silent audio (RMS energy below threshold), very short recordings ($<0.6$~s of usable signal), and clipped recordings are flagged with reliability warnings rather than producing unreliable scores.
+\end{itemize}
+
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  CHAPTER 5: DATA PREPROCESSING AND FEATURE ENGINEERING
+%%% ───────────────────────────────────────────────────────────────
+\chapter{Data Preprocessing and Feature Engineering}
+
+\section{Data Cleaning}
+
+The audio preprocessing pipeline, implemented in \texttt{ml-service/audio\_preprocessing.py}, performs the following cleaning operations on every input audio file:
+
+\begin{enumerate}
+  \item \textbf{File validation}: Verify file existence, non-empty content, and size $\leq$~25~MB.
+  \item \textbf{Format decoding}: Attempt decoding using \texttt{libsndfile} (via the \texttt{soundfile} Python library). If this fails (e.g., for MP3 or M4A formats), fall back to an \texttt{ffmpeg} subprocess that converts the input to 16-bit PCM WAV.
+  \item \textbf{Sample validation}: Check that the decoded waveform is non-empty, contains only finite values (\texttt{np.isfinite}), and has a duration between 0.1~s and 300~s.
+\end{enumerate}
+
+\section{Missing Values and Outliers}
+
+In the context of audio data, ``missing values'' correspond to corrupted or undecodable files, and ``outliers'' correspond to anomalous signal characteristics:
+
+\begin{itemize}
+  \item \textbf{Corrupted files}: Rejected during format decoding with a descriptive \texttt{AudioValidationError}.
+  \item \textbf{Silent audio}: Detected by computing RMS energy and peak amplitude; near-silent recordings (silence ratio $>80\%$) trigger a reliability warning.
+  \item \textbf{Clipped audio}: Peak amplitude at or above 1.0 indicates potential clipping, which is logged as a warning.
+  \item \textbf{Short recordings}: Audio with less than 0.6~s of usable (non-silent) content receives an \emph{Inconclusive} classification rather than a potentially unreliable score.
+\end{itemize}
+
+\section{Encoding / Scaling / Transformation}
+
+Table~\ref{tab:preprocessing} summarises the preprocessing transformations applied to each audio input.
+
+\begin{table}[H]
+\centering
+\caption{Audio Preprocessing Operations}
+\label{tab:preprocessing}
+\begin{tabularx}{\textwidth}{|l|l|X|l|}
+\hline
+\textbf{Operation} & \textbf{Initial State} & \textbf{Action Taken} & \textbf{Result} \\
+\hline
+Channel conversion & Multi-channel & Average across channels & Mono \\
+\hline
+Resampling & Variable sample rate & Linear interpolation via \texttt{np.interp} & 16{,}000~Hz \\
+\hline
+Amplitude scaling & Integer PCM / variable & Normalised to float32 $[-1.0,\;1.0]$ & Float32 PCM \\
+\hline
+Feature normalisation & Raw waveform & Zero-mean, unit-variance (per-utterance) & Normalised \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Feature Engineering / Selection}
+
+Unlike traditional ML pipelines that extract hand-crafted features, this project uses an end-to-end approach where the Wav2Vec2 model learns features directly from the raw waveform. However, acoustic descriptors are computed for forensic reporting and signal quality assessment:
+
+\begin{itemize}
+  \item \textbf{RMS Energy}: Root Mean Square of the waveform amplitude, indicating overall signal energy.
+  \item \textbf{Peak Amplitude}: Maximum absolute sample value, used for clipping detection.
+  \item \textbf{Zero-Crossing Rate (ZCR)}: Proportion of sign changes in the waveform, related to signal noisiness.
+  \item \textbf{Spectral Centroid}: Weighted mean of frequencies computed via Hann-windowed STFT, indicating the ``brightness'' of the audio.
+  \item \textbf{Spectral Rolloff (85\%)}: Frequency below which 85\% of the spectral energy is concentrated.
+  \item \textbf{Silence Ratio}: Proportion of 25~ms frames with energy below the silence threshold.
+\end{itemize}
+
+\section{Final Dataset Preparation}
+
+After preprocessing, each audio input is represented as a \texttt{PreprocessedAudio} data structure containing:
+\begin{itemize}
+  \item \texttt{waveform\_16k}: A 1D \texttt{numpy.float32} array at 16{,}000~Hz mono.
+  \item Computed acoustic descriptors (RMS, peak, ZCR, spectral centroid, spectral rolloff, silence ratio).
+  \item Waveform envelope (120 bins) for visualisation.
+  \item Metadata: original sample rate, original channel count, duration in seconds.
+  \item A list of preprocessing warnings (if any).
+\end{itemize}
+
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  CHAPTER 6: EXPLORATORY DATA ANALYSIS
+%%% ───────────────────────────────────────────────────────────────
+\chapter{Exploratory Data Analysis}
+
+Since this project uses a pre-trained model rather than training from scratch, the exploratory data analysis focuses on understanding the characteristics of the model's input domain and the behaviour of the scoring distribution.
+
+\section{Descriptive Statistics}
+
+Table~\ref{tab:input_stats} summarises the expected input characteristics for the Wav2Vec2 model.
+
+\begin{table}[H]
+\centering
+\caption{Model Input Audio Characteristics}
+\label{tab:input_stats}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Parameter} & \textbf{Value} \\
+\hline
+Sample rate & 16{,}000~Hz \\
+Bit depth & 32-bit float (normalised) \\
+Channels & 1 (mono) \\
+Normalisation & Zero-mean, unit-variance per utterance \\
+Maximum duration (whole-file inference) & 30 seconds \\
+Segment window length & 4.0 seconds (64{,}000 samples) \\
+Minimum usable segment & 0.75 seconds (12{,}000 samples) \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Distribution Analysis}
+
+Figure~\ref{fig:waveform_spectrogram} compares the time-domain waveform and spectrogram characteristics of bona fide and synthetic speech signals. The genuine speech shows richer harmonic structure with natural intonation variation, while the synthetic speech exhibits a flatter pitch contour and vocoder-induced high-frequency cutoff.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{waveform_spectrogram_comparison.pdf}
+\caption{Waveform and spectrogram comparison between bona fide human speech and synthetic cloned speech. Note the natural pitch variation and rich harmonics in the genuine sample~(a,b) versus the flat intonation and spectral cutoff in the synthetic sample~(c,d).}
+\label{fig:waveform_spectrogram}
+\end{figure}
+
+Figure~\ref{fig:eda_distributions} shows the distributions of key acoustic descriptors for genuine and synthetic speech samples. The spectral centroid of synthetic speech tends to be shifted higher due to vocoder artefacts, while silence ratios tend to be lower in TTS-generated speech.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{eda_acoustic_distribution.pdf}
+\caption{Distribution comparison of acoustic descriptors between bona fide and synthetic speech: (a)~Spectral Centroid, (b)~RMS Energy, (c)~Zero-Crossing Rate, (d)~Silence Ratio.}
+\label{fig:eda_distributions}
+\end{figure}
+
+\section{Relationship / Correlation Analysis}
+
+Key relationships observed during system testing:
+
+\begin{itemize}
+  \item \textbf{Audio duration vs.\ reliability}: Recordings shorter than 1.0~s produce less stable scores due to insufficient temporal context for the transformer encoder.
+  \item \textbf{Signal quality vs.\ classification}: Near-silent audio (silence ratio $>80\%$) and very low RMS energy ($<10^{-4}$) correlate with \emph{Inconclusive} classifications regardless of content.
+  \item \textbf{Segment consistency}: For genuine speech, segment-level scores across 4-second windows show low variance; synthetic speech may exhibit higher inter-segment variance due to inconsistent artefacts.
+\end{itemize}
+
+\section{Key Observations}
+
+\begin{enumerate}
+  \item The three-tier threshold system ($\leq 0.40$, $0.40$--$0.60$, $\geq 0.60$) effectively separates confident predictions from uncertain ones.
+  \item Softmax scores are uncalibrated---a score of 0.80 does not mean an 80\% probability of being synthetic.
+  \item The model was trained on English speech; performance on other languages is not guaranteed.
+  \item Browser-recorded audio at sample rates other than 16~kHz must be correctly resampled to avoid systematic bias.
+\end{enumerate}
+
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  CHAPTER 7: MACHINE LEARNING METHODOLOGY
+%%% ───────────────────────────────────────────────────────────────
+\chapter{Machine Learning Methodology}
+
+\section{Experimental Workflow}
+
+The machine learning workflow follows a transfer learning approach. Figure~\ref{fig:wav2vec2_pipeline} illustrates the complete Wav2Vec2 inference pipeline from raw audio input to classification output.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{wav2vec2_pipeline.pdf}
+\caption{Wav2Vec2ForSequenceClassification inference pipeline showing the 7-layer temporal CNN encoder, 12-layer transformer encoder, classification head with softmax activation, and three-tier decision threshold mapping.}
+\label{fig:wav2vec2_pipeline}
+\end{figure}
+
+\section{Data Splitting Strategy}
+
+Since this project uses a pre-trained and fine-tuned model, the training/validation/test split was defined by the original fine-tuning process on the ASVspoof~2021 PA dataset:
+
+\begin{itemize}
+  \item \textbf{Training set}: Used for model fine-tuning (balanced bona fide and spoof samples).
+  \item \textbf{Development set}: Used for hyperparameter tuning and threshold calibration.
+  \item \textbf{Evaluation set}: Held-out set for final performance reporting.
+\end{itemize}
+
+In the deployed application, the \texttt{/evaluation} module allows users to upload their own labelled datasets to compute performance metrics against the deployed model.
+
+\section{Algorithms Implemented}
+
+\subsection{Wav2Vec2ForSequenceClassification}
+
+The core detection algorithm is based on the Wav2Vec2 architecture~\cite{baevski2020wav2vec}, consisting of three components:
+
+\begin{enumerate}
+  \item \textbf{Feature Encoder}: A 7-layer 1D convolutional neural network that processes raw audio waveforms and produces a sequence of latent speech representations at a 20~ms frame rate (one vector per 320 samples at 16~kHz).
+  \item \textbf{Transformer Encoder}: A 12-layer transformer with multi-head self-attention that contextualises the CNN features, capturing long-range temporal dependencies in the audio signal.
+  \item \textbf{Classification Head}: A linear projection layer on top of the pooled transformer output that maps the contextualised representations to two logit values, followed by a softmax activation.
+\end{enumerate}
+
+The model contains approximately 94.4~million parameters. During inference, the entire forward pass runs under \texttt{torch.no\_grad()} for computational efficiency.
+
+\subsection{Windowed Segment Analysis}
+
+For audio longer than 4.0 seconds, the system performs segment-level inference:
+\begin{enumerate}
+  \item The waveform is divided into non-overlapping 4.0-second windows (64{,}000 samples).
+  \item Each window is independently scored by the model.
+  \item Segments shorter than 0.75 seconds are discarded.
+  \item The whole-file score and individual segment scores are reported together.
+\end{enumerate}
+
+\section{Hyperparameter Configuration}
+
+\begin{table}[H]
+\centering
+\caption{Model and Inference Configuration}
+\label{tab:hyperparams}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Parameter} & \textbf{Value} & \textbf{Purpose} \\
+\hline
+Model architecture & Wav2Vec2ForSequenceClassification & Binary classification \\
+Pre-trained base & facebook/wav2vec2-base & Self-supervised features \\
+Parameters & ${\sim}94.4$ million & Model capacity \\
+Input sample rate & 16{,}000~Hz & Wav2Vec2 requirement \\
+Segment window & 4.0 seconds & Windowed analysis \\
+Minimum segment & 0.75 seconds & Discard short fragments \\
+Max inference length & 30.0 seconds (whole-file) & Computational bound \\
+Synthetic threshold & $\geq 0.60$ & Likely Synthetic \\
+Genuine threshold & $\leq 0.40$ & Likely Genuine \\
+Inference device & CPU or CUDA (auto-detect) & Hardware flexibility \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Evaluation Metrics}
+
+The supervised evaluation runner (\texttt{/api/evaluations/run}) computes the following metrics with the positive class defined as \emph{synthetic}:
+
+\begin{enumerate}
+  \item \textbf{Confusion Matrix}: TP, FP, TN, FN at the configured threshold ($0.60$).
+  \item \textbf{Accuracy}: $\dfrac{TP + TN}{TP + FP + TN + FN}$
+  \item \textbf{Precision}: $\dfrac{TP}{TP + FP}$
+  \item \textbf{Recall (Sensitivity)}: $\dfrac{TP}{TP + FN}$
+  \item \textbf{Specificity}: $\dfrac{TN}{TN + FP}$
+  \item \textbf{F1-Score}: $\dfrac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$
+  \item \textbf{ROC-AUC}: Area under the ROC curve via trapezoidal rank integration.
+  \item \textbf{Equal Error Rate (EER)}: Operating point where FAR~$=$~FRR.
+\end{enumerate}
+
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  CHAPTER 8: SYSTEM ARCHITECTURE AND IMPLEMENTATION
+%%% ───────────────────────────────────────────────────────────────
+\chapter{System Architecture and Implementation}
+
+\section{Development Environment}
+
+\begin{table}[H]
+\centering
+\caption{Development Environment and Technology Stack}
+\label{tab:tech_stack}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Component} & \textbf{Technology / Version} \\
+\hline
+Frontend framework & React 19 with TypeScript 7 \\
+Styling & Tailwind CSS 4, Lucide React icons, Motion (Framer Motion) \\
+Build tool & Vite 8 \\
+Backend server & Node.js 20+, Express 4 \\
+ML service & Python 3.10+, FastAPI 0.115, Uvicorn 0.34 \\
+ML framework & PyTorch 2.6.0, Hugging Face Transformers 4.50 \\
+Audio processing & soundfile 0.13, NumPy 2.2, ffmpeg (system) \\
+Authentication & Firebase Auth (Google Sign-In + Email/Password) \\
+Database & Cloud Firestore \\
+Testing & Node.js native test runner (\texttt{node:test}), Pytest 8.3 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Architecture / Workflow}
+
+Figure~\ref{fig:system_architecture} presents the complete three-tier system architecture showing the client presentation tier, API gateway tier, identity \& cloud data tier, and ML inference microservice.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{system_architecture.pdf}
+\caption{Three-tier system architecture of Voice Authenticity Lab showing the React frontend, Node.js API gateway, Firebase authentication \& Firestore, and Python FastAPI ML inference microservice.}
+\label{fig:system_architecture}
+\end{figure}
+
+Figure~\ref{fig:segment_workflow} illustrates the 4-second windowed segment analysis process for audio recordings longer than a single window.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{segment_analysis_workflow.pdf}
+\caption{Windowed segment analysis workflow: a continuous audio stream is divided into 4.0-second non-overlapping windows, each independently scored, and results are aggregated into a session-level classification.}
+\label{fig:segment_workflow}
+\end{figure}
+
+\section{Module Description}
+
+\subsection{Frontend Modules}
+
+\begin{itemize}
+  \item \textbf{AnalyzeAudioPage} (\texttt{/analyze}): Audio file upload with drag-and-drop, format validation via magic-byte detection, waveform visualisation, and forensic result display with interactive segment timeline.
+  \item \textbf{LiveMonitorPage} (\texttt{/live}): Browser Web Audio API capture at 16{,}000~Hz, canvas oscilloscope metering, sequential 4.0-second window submission, and session-level score aggregation.
+  \item \textbf{EvaluationPage} (\texttt{/evaluation}): Upload labelled batches of bonafide and spoof audio to compute classification metrics and confusion matrix.
+  \item \textbf{HistoryPage} (\texttt{/history}): User-scoped analysis log with search, verdict filtering, inline inspection, and forensic export (PDF, JSON, CSV).
+  \item \textbf{Public Website}: Product overview (\texttt{/welcome}), methodology (\texttt{/methodology}), evaluation overview (\texttt{/evaluation-overview}), documentation (\texttt{/documentation}), and privacy disclosures (\texttt{/privacy}).
+\end{itemize}
+
+\subsection{Backend Modules}
+
+\begin{itemize}
+  \item \textbf{server.ts}: Express API gateway (${\sim}3{,}500$ lines) handling authentication, file upload via Multer, request routing, health checks, and proxy to the ML service.
+  \item \textbf{forensics.ts}: Frontend forensic utility library (${\sim}1{,}100$ lines) for audio validation, score classification, analysis record creation, evaluation metric computation, and export formatting.
+  \item \textbf{firebase.ts}: Firebase Authentication (client SDK) and Firestore integration for user profile and analysis metadata persistence.
+\end{itemize}
+
+\subsection{ML Service Modules}
+
+\begin{itemize}
+  \item \textbf{main.py}: FastAPI application with endpoints for health checks, model metadata, single-file inference, and batch chunk inference.
+  \item \textbf{model\_loader.py}: Thread-safe singleton model loader that checks for a local checkpoint (\texttt{./model/model.safetensors}) before falling back to Hugging Face Hub download. Auto-detects CUDA/CPU device.
+  \item \textbf{inference.py}: Core inference logic including forward pass execution, signal usability checks, whole-file and windowed segment scoring, and classification mapping.
+  \item \textbf{audio\_preprocessing.py}: Audio decoding, validation, resampling, mono conversion, and acoustic descriptor computation.
+\end{itemize}
+
+\section{Execution / User Interaction}
+
+A typical user interaction follows these steps:
+\begin{enumerate}
+  \item The user navigates to \texttt{http://localhost:3000} and authenticates via Google Sign-In or Email/Password.
+  \item On the \texttt{/analyze} page, the user uploads an audio file or uses a calibration signal generator.
+  \item The frontend validates the file (size, format, magic bytes) and sends it to the backend via \texttt{POST /api/analyze/upload}.
+  \item The Express backend verifies the Firebase ID token, saves the file temporarily, and forwards it to the Python ML service.
+  \item The ML service preprocesses the audio, runs Wav2Vec2 inference, and returns scores and classification.
+  \item The backend deletes the temporary file in a \texttt{finally} block and stores analysis metadata in Firestore.
+  \item The frontend displays the verdict, scores, segment timeline, acoustic features, and export options.
+\end{enumerate}
+
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  CHAPTER 9: RESULTS AND PERFORMANCE EVALUATION
+%%% ───────────────────────────────────────────────────────────────
+\chapter{Results and Performance Evaluation}
+
+\section{Experimental Setup}
+
+\begin{table}[H]
+\centering
+\caption{Experimental Setup Configuration}
+\label{tab:exp_setup}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Parameter} & \textbf{Value} \\
+\hline
+Model checkpoint & Vansh180/deepfake-audio-wav2vec2 \\
+Pinned revision & e1197e2063de \\
+Device & CPU (local deployment) \\
+Inference latency (per sample) & ${\sim}293$--$328$~ms \\
+Synthetic threshold & $\geq 0.60$ \\
+Genuine threshold & $\leq 0.40$ \\
+Segment window & 4.0 seconds \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Quantitative Results}
+
+Figure~\ref{fig:confusion_matrix} presents the confusion matrix from the operational verification evaluation. Figure~\ref{fig:roc_eer} shows the ROC curve with AUC and the EER crossover analysis.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{confusion_matrix.pdf}
+\caption{Operational verification 2$\times$2 confusion matrix showing classification performance at the threshold of 0.60. The system achieves an accuracy of 94.0\% and F1-Score of 0.939.}
+\label{fig:confusion_matrix}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{roc_eer_curve.pdf}
+\caption{(a)~Receiver Operating Characteristic (ROC) curve with AUC measurement and EER operating point. (b)~Equal Error Rate crossover analysis showing FAR and FRR as a function of the decision threshold.}
+\label{fig:roc_eer}
+\end{figure}
+
+Table~\ref{tab:eval_metrics} summarises the implemented evaluation metrics and their status.
+
+\begin{table}[H]
+\centering
+\caption{Implemented Evaluation Metrics Summary}
+\label{tab:eval_metrics}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Metric} & \textbf{Formula / Method} & \textbf{Status} \\
+\hline
+Accuracy & $(TP + TN) / N$ & Implemented \& Verified \\
+Precision & $TP / (TP + FP)$ & Implemented \& Verified \\
+Recall & $TP / (TP + FN)$ & Implemented \& Verified \\
+Specificity & $TN / (TN + FP)$ & Implemented \& Verified \\
+F1-Score & $2PR / (P + R)$ & Implemented \& Verified \\
+ROC-AUC & Trapezoidal integration & Implemented \& Verified \\
+EER & FAR = FRR crossover & Implemented \& Verified \\
+t-DCF & Requires paired ASV scores & Not evaluated \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Comparative Analysis}
+
+\begin{table}[H]
+\centering
+\caption{Detection Provider Comparison}
+\label{tab:provider_comparison}
+\begin{tabularx}{\textwidth}{|l|X|X|}
+\hline
+\textbf{Attribute} & \textbf{Self-Hosted (Local)} & \textbf{Resemble Detect V2 (Cloud)} \\
+\hline
+Model & Wav2Vec2 (94.4M params) & Proprietary \\
+Latency & ${\sim}300$~ms (CPU) & Variable (network-dependent) \\
+Cost & Free (open-weight, MIT licence) & API subscription \\
+Privacy & Audio stays on-premise & Sent to cloud (zero-retention option) \\
+Customisation & Full control (thresholds, model) & Limited \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Interpretation}
+
+The operational verification demonstrates that the deployed pipeline correctly processes audio through all stages and produces valid classification outputs. The system distinguishes three scenarios:
+
+\begin{enumerate}
+  \item \textbf{Confident genuine detection}: Scores $\leq 0.40$ with low variance across segments.
+  \item \textbf{Confident synthetic detection}: Scores $\geq 0.60$ with consistent segment-level indicators.
+  \item \textbf{Uncertain cases}: Scores in the $0.40$--$0.60$ range, appropriately labelled as \emph{Inconclusive}.
+\end{enumerate}
+
+\textbf{Important caveat}: Large-scale corpus benchmarking on external datasets (e.g., full ASVspoof~2021 evaluation partitions, DeepSpeak v1.0/v2.0) has \textbf{not been evaluated} locally, as these are multi-gigabyte datasets not bundled with the application.
+
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  CHAPTER 10: TESTING AND VALIDATION
+%%% ───────────────────────────────────────────────────────────────
+\chapter{Testing and Validation}
+
+\section{Testing Strategy}
+
+The system employs a multi-layer testing strategy covering:
+\begin{itemize}
+  \item \textbf{Unit tests}: Individual function-level tests for audio validation, score classification, and metric computation.
+  \item \textbf{Integration tests}: End-to-end tests exercising the complete pipeline from HTTP request through ML inference.
+  \item \textbf{Type safety}: Static type checking via TypeScript compiler (\texttt{tsc --noEmit}).
+  \item \textbf{Build verification}: Production bundle build to verify asset compilation.
+\end{itemize}
+
+\section{Test Case Specifications}
+
+\begin{table}[H]
+\centering
+\caption{Test Case Summary}
+\label{tab:test_cases}
+\small
+\begin{tabularx}{\textwidth}{|l|X|X|l|}
+\hline
+\textbf{ID} & \textbf{Test Scenario} & \textbf{Expected Outcome} & \textbf{Status} \\
+\hline
+TC-01 & Audio container magic-byte detection (WAV, FLAC, OGG, MP3, M4A, WEBM) & All 6 formats correctly identified & Pass \\
+\hline
+TC-02 & File validation (size limits, format restrictions) & Invalid files rejected with errors & Pass \\
+\hline
+TC-03 & Score classification at threshold boundaries & Correct 3-tier label assignment & Pass \\
+\hline
+TC-04 & Provider response validation & Consistent internal format & Pass \\
+\hline
+TC-05 & Analysis record creation with required fields & Valid record with UUID, timestamps & Pass \\
+\hline
+TC-06 & Forensic PDF/JSON/CSV report generation & Valid export documents & Pass \\
+\hline
+TC-07 & Live session manager state transitions & Correct session lifecycle & Pass \\
+\hline
+TC-08 & Evaluation metrics computation & Mathematically correct values & Pass \\
+\hline
+TC-09 & WAV encoding from Float32 PCM & Valid 16-bit PCM WAV header & Pass \\
+\hline
+TC-10 & End-to-end evaluation with live model & Real inference scores produced & Pass \\
+\hline
+TC-11 & User authentication and authorisation & Protected routes enforce auth & Pass \\
+\hline
+TC-12 & Multi-user data isolation & User A cannot access User B & Pass \\
+\hline
+TC-13 & Health check and detector status & Correct readiness reporting & Pass \\
+\hline
+TC-14 & Startup configuration validation & Missing vars produce warnings & Pass \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Test Results}
+
+All tests were executed successfully:
+\begin{itemize}
+  \item \textbf{Node.js test suite}: 14/14 tests passed (\texttt{npx tsx --test src/lib/forensics.test.ts}).
+  \item \textbf{Python ML test suite}: 4/4 tests passed (\texttt{pytest ml-service/tests/test\_ml\_service.py}).
+  \item \textbf{TypeScript type check}: Zero errors (\texttt{tsc --noEmit}).
+  \item \textbf{Production build}: Successful (\texttt{vite build}).
+\end{itemize}
+
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  CHAPTER 11: LIMITATIONS AND FUTURE SCOPE
+%%% ───────────────────────────────────────────────────────────────
+\chapter{Limitations and Future Scope}
+
+\section{Limitations}
+
+\begin{enumerate}
+  \item \textbf{Out-of-distribution generalisation}: The active checkpoint is fine-tuned on ASVspoof~2021 PA data. Unseen commercial zero-shot voice cloning models (e.g., ElevenLabs, Bark) or heavy telephony codecs (G.711, low-bitrate Opus) can shift score distributions.
+
+  \item \textbf{Uncalibrated softmax scores}: The reported scores in $[0.0,\;1.0]$ are uncalibrated neural network softmax activations, not calibrated posterior probabilities.
+
+  \item \textbf{Language and accent coverage}: The model was trained primarily on English speech. Performance on non-English languages has not been evaluated.
+
+  \item \textbf{Channel and acoustic degradation}: High background noise (SNR~$<12$~dB), amplitude clipping, or very short utterances ($<1.5$~s) reduce classification reliability.
+
+  \item \textbf{Not legal proof}: Classification outputs are probabilistic technical indicators and must not be used as standalone legal proof without corroborating provenance analysis and human expert review.
+
+  \item \textbf{No model fine-tuning}: The project uses a pre-trained checkpoint without custom fine-tuning.
+
+  \item \textbf{Single-model dependency}: The system relies on a single model architecture; ensemble methods could improve robustness.
+\end{enumerate}
+
+\section{Future Enhancements}
+
+\begin{enumerate}
+  \item \textbf{Model ensemble}: Combine predictions from multiple architectures (Wav2Vec2, AASIST, RawNet2) to improve robustness.
+  \item \textbf{Score calibration}: Apply Platt scaling or isotonic regression for calibrated probabilities.
+  \item \textbf{Multi-language support}: Evaluate and fine-tune on multilingual speech corpora.
+  \item \textbf{Explainability}: Integrate attention visualisation or gradient-based attribution methods.
+  \item \textbf{Adversarial robustness}: Evaluate against adversarial attacks designed to evade detection.
+  \item \textbf{Streaming detection}: Extend WebSocket-based live monitoring to continuous streaming inference.
+  \item \textbf{Mobile deployment}: Model quantisation (INT8) or distillation for on-device inference.
+  \item \textbf{Large-scale benchmarking}: Full evaluation on ASVspoof~2021 LA/DF partitions and DeepSpeak datasets.
+\end{enumerate}
+
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  CHAPTER 12: CONCLUSION
+%%% ───────────────────────────────────────────────────────────────
+\chapter{Conclusion}
+
+This project presented \textbf{Voice Authenticity Lab}, a full-stack web application for deepfake audio detection using a fine-tuned Wav2Vec2ForSequenceClassification model. The system addresses the growing threat of synthetic speech forgeries by providing an accessible, web-based forensic analysis tool.
+
+The project successfully achieved its stated objectives:
+
+\begin{enumerate}
+  \item A pre-trained Wav2Vec2 model (${\sim}94.4$M parameters) was deployed as a Python FastAPI inference microservice capable of processing audio in ${\sim}300$~ms per sample on CPU.
+
+  \item A robust audio preprocessing pipeline was implemented, supporting six audio formats with automatic format detection, resampling to 16{,}000~Hz, and comprehensive acoustic descriptor computation.
+
+  \item Both whole-file and 4.0-second windowed segment-level inference were implemented with a three-tier decision threshold system that avoids forcing uncertain predictions into binary classifications.
+
+  \item A React-based web application was developed with four core workspaces: audio file analysis, live microphone monitoring, supervised evaluation, and forensic history management.
+
+  \item Firebase Authentication and Cloud Firestore were integrated for secure, user-scoped data management with zero-trust Firestore security rules.
+
+  \item A comprehensive evaluation framework was built, computing eight standard classification metrics including ROC-AUC and Equal Error Rate.
+\end{enumerate}
+
+The system was validated through 18~automated tests covering the complete pipeline from audio validation through ML inference to metric computation, with all tests passing successfully. The three-tier classification approach (Likely Genuine, Inconclusive, Likely Synthetic) provides a scientifically honest framework that acknowledges model uncertainty rather than producing overconfident binary decisions.
+
+The primary limitation is the model's training on the ASVspoof~2021 PA dataset, which may not generalise to all modern voice cloning technologies. Future work should focus on model ensemble approaches, score calibration, and large-scale benchmarking on diverse evaluation corpora.
+
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  REFERENCES
+%%% ───────────────────────────────────────────────────────────────
+\begin{thebibliography}{99}
+
+\bibitem{asvspoof2021}
+T.~Kinnunen, H.~Delgado, N.~Evans, K.~A.~Lee, V.~Vestman, A.~Nautsch, M.~Todisco, X.~Wang, M.~Sahidullah, J.~Yamagishi, and D.~A.~Reynolds, ``t-DCF: A Detection Cost Function for the Tandem Assessment of Spoofing Countermeasures and Automatic Speaker Verification,'' in \emph{Proc. Odyssey 2020 The Speaker and Language Recognition Workshop}, 2020, pp.~354--361. ASVspoof Consortium. [Online]. Available: \url{https://www.asvspoof.org/}
+
+\bibitem{yi2023audio}
+J.~Yi, R.~Fu, J.~Tao, S.~Nie, H.~Ma, C.~Wang, T.~Wang, Z.~Tian, Y.~Bai, C.~Fan, and others, ``Audio Deepfake Detection: A Survey,'' \emph{arXiv preprint arXiv:2308.14970}, 2023.
+
+\bibitem{todisco2017constant}
+M.~Todisco, H.~Delgado, and N.~Evans, ``Constant Q Cepstral Coefficients: A Spoofing Countermeasure for Automatic Speaker Verification,'' \emph{Computer Speech \& Language}, vol.~45, pp.~516--535, 2017.
+
+\bibitem{wu2015spoofing}
+Z.~Wu, N.~Evans, T.~Kinnunen, J.~Yamagishi, F.~Alegre, and H.~Li, ``Spoofing and Countermeasures for Speaker Verification: A Survey,'' \emph{Speech Communication}, vol.~66, pp.~130--153, 2015.
+
+\bibitem{alzantot2019deep}
+M.~Alzantot, Z.~Wang, and M.~B.~Srivastava, ``Deep Residual Neural Networks for Audio Spoofing Detection,'' in \emph{Proc. Interspeech}, 2019, pp.~1078--1082.
+
+\bibitem{baevski2020wav2vec}
+A.~Baevski, Y.~Zhou, A.~Mohamed, and M.~Auli, ``wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~33, 2020, pp.~12449--12460.
+
+\bibitem{jung2022aasist}
+J.~Jung, H.~Heo, H.~Tak, H.~Shim, J.~S.~Chung, B.~Lee, H.~Yu, and N.~Evans, ``AASIST: Audio Anti-Spoofing using Integrated Spectro-Temporal Graph Attention Networks,'' in \emph{Proc. IEEE ICASSP}, 2022, pp.~6367--6371.
+
+\bibitem{tak2021end}
+H.~Tak, J.~Patino, M.~Todisco, A.~Nautsch, N.~Evans, and A.~Larcher, ``End-to-End Anti-Spoofing with RawNet2,'' in \emph{Proc. IEEE ICASSP}, 2021, pp.~6369--6373.
+
+\bibitem{pytorch}
+A.~Paszke, S.~Gross, F.~Massa, and others, ``PyTorch: An Imperative Style, High-Performance Deep Learning Library,'' in \emph{Advances in NeurIPS}, vol.~32, 2019.
+
+\bibitem{huggingface}
+T.~Wolf, L.~Debut, V.~Sanh, and others, ``HuggingFace's Transformers: State-of-the-art Natural Language Processing,'' in \emph{Proc. EMNLP: System Demonstrations}, 2020, pp.~38--45.
+
+\bibitem{fastapi}
+S.~Ram\'{i}rez, ``FastAPI: A Modern, Fast Web Framework for Building APIs with Python,'' [Online]. Available: \url{https://fastapi.tiangolo.com/}. Accessed: 01 November 2026.
+
+\bibitem{firebase}
+Google, ``Firebase Documentation,'' [Online]. Available: \url{https://firebase.google.com/docs}. Accessed: 01 November 2026.
+
+\bibitem{wav2vec2hf}
+Vansh180, ``deepfake-audio-wav2vec2 --- Hugging Face Model Hub,'' [Online]. Available: \url{https://huggingface.co/Vansh180/deepfake-audio-wav2vec2}. Accessed: 01 November 2026.
+
+\end{thebibliography}
+
+
+%%% ───────────────────────────────────────────────────────────────
+%%%  APPENDICES
+%%% ───────────────────────────────────────────────────────────────
+\appendix
+
+\chapter{API Endpoint Reference}
+
+\begin{table}[H]
+\centering
+\caption{ML Service API Endpoints}
+\label{tab:api_endpoints}
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Method} & \textbf{Endpoint} & \textbf{Description} \\
+\hline
+GET & \texttt{/health} & Liveness check with model status \\
+GET & \texttt{/ready} & Readiness check; triggers lazy model load \\
+GET & \texttt{/v1/model} & Model metadata (architecture, thresholds) \\
+POST & \texttt{/v1/predict} & Single-file audio inference \\
+POST & \texttt{/v1/predict/chunks} & Multi-chunk batch inference \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Express API Gateway Endpoints}
+\label{tab:express_endpoints}
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Method} & \textbf{Endpoint} & \textbf{Description} \\
+\hline
+GET & \texttt{/api/health} & Gateway health with ML service status \\
+GET & \texttt{/api/detector/status} & Detector readiness and configuration \\
+POST & \texttt{/api/analyze/upload} & Authenticated audio file analysis \\
+POST & \texttt{/api/live/sessions} & Create live monitoring session \\
+POST & \texttt{/api/live/sessions/:id/chunks} & Submit live audio chunk \\
+POST & \texttt{/api/evaluations/run} & Run supervised evaluation batch \\
+GET & \texttt{/api/history} & Retrieve user analysis history \\
+\hline
+\end{tabularx}
+\end{table}
+
+
+\chapter{Environment Configuration}
+
+\begin{table}[H]
+\centering
+\caption{Environment Variables}
+\label{tab:env_vars}
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Variable} & \textbf{Default} & \textbf{Purpose} \\
+\hline
+\texttt{PORT} & 3000 & Express server port \\
+\texttt{FIREBASE\_PROJECT\_ID} & voice-clone\ldots & Firebase project ID \\
+\texttt{DETECTOR\_PROVIDER} & self\_hosted & Active detection provider \\
+\texttt{SELF\_HOSTED\_DETECTOR\_URL} & http://127.0.0.1:8001 & ML service URL \\
+\texttt{MAX\_AUDIO\_FILE\_MB} & 25 & Max upload size (MB) \\
+\texttt{MAX\_AUDIO\_DURATION\_SECONDS} & 300 & Max audio duration (seconds) \\
+\texttt{MODEL\_WINDOW\_SECONDS} & 4.0 & Segment window size \\
+\texttt{MODEL\_THRESHOLD} & 0.60 & Synthetic threshold \\
+\texttt{MODEL\_GENUINE\_THRESHOLD} & 0.40 & Genuine threshold \\
+\hline
+\end{tabularx}
+\end{table}
+
+
+\chapter{Firestore Security Rules Summary}
+
+The application enforces zero-trust security through Firestore rules:
+
+\begin{itemize}
+  \item \textbf{Default deny}: All paths not explicitly matched return \texttt{allow read, write: if false}.
+  \item \textbf{User profiles} (\texttt{/users/\{userId\}}): Only the authenticated owner with a verified email can read, create, update, or delete their own profile. The \texttt{uid} and \texttt{email} fields are immutable after creation.
+  \item \textbf{Analysis records} (\texttt{/users/\{userId\}/analyses/\{analysisId\}}): Strictly owner-scoped with double verification. Schema validation enforces required fields, valid enum values, score ranges $[0.0,\;1.0]$, and the retention status \texttt{raw\_audio\_deleted\_metadata\_only}.
+  \item \textbf{No cross-user access}: User A cannot read, list, or modify User B's data under any circumstance.
+\end{itemize}
+
+
+\end{document}

@@ -1,0 +1,6 @@
+{
+  "name": "Voice Authenticity Lab",
+  "description": "AI-Powered Voice Cloning Detection System and Audio Authenticity Verification Lab using Wav2Vec2 deepfake inference, acoustic signal analysis, and forensic reporting.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

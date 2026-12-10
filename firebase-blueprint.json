@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile stored under /users/{userId}.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile avatar URL.",
+          "maxLength": 1024
+        },
+        "providerIds": {
+          "type": "array",
+          "description": "Bounded list of authentication provider IDs (max 5)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "UserAnalysisRecord": {
+      "title": "UserAnalysisRecord",
+      "description": "Non-audio forensic analysis metadata owned by a specific authenticated user under /users/{userId}/analyses/{analysisId}. Raw audio is never stored.",
+      "type": "object",
+      "properties": {
+        "analysisId": {
+          "type": "string",
+          "description": "Unique analysis identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Immutable Firebase UID of the user who owns this analysis.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the analysis record was persisted."
+        },
+        "completedAt": {
+          "type": "string",
+          "description": "Optional ISO-8601 timestamp when the analysis reached a terminal state.",
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["processing", "completed", "failed", "inconclusive"],
+          "maxLength": 32
+        },
+        "classification": {
+          "type": "string",
+          "enum": ["likely_synthetic", "likely_genuine", "inconclusive"],
+          "maxLength": 32
+        },
+        "score": {
+          "type": "number",
+          "description": "Uncalibrated softmax score for class 1 (fake) in [0, 1]."
+        },
+        "genuineScore": {
+          "type": "number",
+          "description": "Uncalibrated softmax score for class 0 (real) in [0, 1]."
+        },
+        "scoreSemantics": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "provider": {
+          "type": "string",
+          "description": "Detector provider identifier (e.g. self_hosted, resemble).",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "providerJobId": {
+          "type": "string",
+          "description": "Optional upstream provider job UUID when analyzed by an external API.",
+          "maxLength": 128
+        },
+        "rawProviderLabel": {
+          "type": "string",
+          "description": "Optional raw label returned by the upstream detector provider.",
+          "maxLength": 64
+        },
+        "errorCode": {
+          "type": "string",
+          "description": "Optional diagnostic error code when status is failed.",
+          "maxLength": 64
+        },
+        "modelName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "modelVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "audioDurationSeconds": {
+          "type": "number",
+          "description": "Measured audio duration in seconds."
+        },
+        "processingTimeMs": {
+          "type": "number",
+          "description": "Measured inference duration in milliseconds."
+        },
+        "originalFileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "source": {
+          "type": "string",
+          "enum": ["upload", "live_recording", "evaluation"],
+          "maxLength": 32
+        },
+        "warnings": {
+          "type": "array",
+          "description": "Bounded array of processing warnings (max 20)."
+        },
+        "retentionStatus": {
+          "type": "string",
+          "enum": ["raw_audio_deleted_metadata_only"],
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "analysisId",
+        "ownerUid",
+        "createdAt",
+        "status",
+        "classification",
+        "scoreSemantics",
+        "modelName",
+        "modelVersion",
+        "audioDurationSeconds",
+        "processingTimeMs",
+        "originalFileName",
+        "source",
+        "warnings",
+        "retentionStatus"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Authenticated user profile document isolated by UID."
+    },
+    "/users/{userId}/analyses/{analysisId}": {
+      "schema": "UserAnalysisRecord",
+      "description": "User-owned audio deepfake analysis metadata subcollection."
+    }
+  }
+}

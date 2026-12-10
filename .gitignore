@@ -1,0 +1,118 @@
+# =============================================================================
+# Voice Authenticity Lab — Git Ignore Configuration
+# Safe for pushing to GitHub (excludes secrets, virtualenvs, weights & caches)
+# =============================================================================
+
+# 1. Node.js & Frontend Build Artifacts
+node_modules/
+dist/
+dist-ssr/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# 2. Environment Variables & Private Credentials (NEVER COMMIT)
+.env
+.env.*
+!.env.example
+firebase-applet-config.json
+!firebase-applet-config.example.json
+*service-account*.json
+*firebase-adminsdk*.json
+credentials.json
+secrets.json
+*.pem
+*.key
+*.p12
+
+# 3. Python Virtual Environments & Bytecode Caches (ml-service)
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+.ml-venv/
+ml-service/.venv/
+ml-service/venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# 4. Pretrained Model Weights, Downloaded Model Dir & Cache (Keep outside Git)
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.onnx
+*.ckpt
+*.h5
+ml-service/model/
+models/
+checkpoints/
+weights/
+.cache/
+huggingface_cache/
+
+# 5. Ephemeral Audio Scratch & Runtime PIDs
+tmp/
+temp/
+uploads/
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.m4a
+*.webm
+.local-pids.json
+*.pid
+*.seed
+*.pid.lock
+
+# 6. Browser Automation, Logs & AI Studio Scratch
+.playwright-cli/
+playwright-report/
+test-results/
+.aistudio/
+public/assets/aistudio/
+DRAFT_firestore.rules
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 7. LaTeX Report Build Artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+report/*.log
+report/report.pdf
+
+# 8. OS, Lint Cache & Editor Files
+.eslintcache
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
